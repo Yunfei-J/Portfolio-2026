@@ -196,4 +196,8 @@
   .project-card-v2__tag {
     font-size: var(--text-sm);
   }
+
+  .project-card-v2__heading {
+    white-space: nowrap;
+  }
 }
