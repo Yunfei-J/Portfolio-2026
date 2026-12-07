@@ -184,4 +184,16 @@
   .project-list {
     padding-inline: var(--space-md);
   }
+
+  .project-card-v2__media-panel.is-centered {
+    background: #DFEA81;
+  }
+
+  .project-card-v2__description {
+    font-size: var(--text-md);
+  }
+
+  .project-card-v2__tag {
+    font-size: var(--text-sm);
+  }
 }

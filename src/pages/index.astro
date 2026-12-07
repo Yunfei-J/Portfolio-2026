@@ -229,6 +229,33 @@ const renderedCarousel = carouselProjects;
       initHomeSheets();
       initHomeClicks(document.querySelector(".portfolio-page") ?? document);
 
+      const mediaPanels = document.querySelectorAll<HTMLElement>(".project-card-v2__media-panel");
+      const phoneLayout = window.matchMedia("(max-width: 600px)");
+      let panelFrame = 0;
+
+      const markCenteredPanel = () => {
+        panelFrame = 0;
+        const height = window.innerHeight;
+        const bandTop = height * 0.3;
+        const bandBottom = height * 0.7;
+        mediaPanels.forEach((panel) => {
+          const rect = panel.getBoundingClientRect();
+          const inBand =
+            phoneLayout.matches && rect.bottom >= bandTop && rect.top <= bandBottom;
+          panel.classList.toggle("is-centered", inBand);
+        });
+      };
+
+      const scheduleCenteredPanel = () => {
+        if (panelFrame) return;
+        panelFrame = requestAnimationFrame(markCenteredPanel);
+      };
+
+      markCenteredPanel();
+      phoneLayout.addEventListener("change", markCenteredPanel);
+      window.addEventListener("scroll", scheduleCenteredPanel, { passive: true });
+      window.addEventListener("resize", scheduleCenteredPanel);
+
       const input = document.querySelector<HTMLInputElement>("[data-search]");
       const tagButtons = document.querySelectorAll<HTMLButtonElement>("[data-search-tag]");
       const container = document.querySelector<HTMLElement>("[data-search-results]");

@@ -559,6 +559,7 @@ h1 span {
 @media (max-width: 600px) {
   .hero-timelines {
     background: #5e624b;
+    padding-bottom: var(--space-sm);
     padding-inline: var(--side-padding);
   }
 
@@ -615,7 +616,7 @@ h1 span {
     aspect-ratio: 848 / 1012;
     height: auto;
     left: max(12px, calc((100% - var(--hero-polaroid-width)) / 2));
-    right: -10%;
+    right: -3%;
     top: 48%;
     transform: translateY(-50%) translateY(var(--hero-parallax-y, 0px));
     width: auto;
@@ -681,9 +682,18 @@ h1 span {
 }
 
 @media (max-width: 600px) {
+  .reading-search {
+    height: 60vh;
+    justify-content: center;
+    min-height: 60vh;
+    padding-block: 0;
+    padding-inline: 0;
+  }
+
   .reading-search-card {
-    padding: var(--space-md);
-    width: 80vw;
+    padding: var(--space-sm);
+    width: 90vw;
+    gap: var(--space-sm);
   }
 }
 
@@ -709,6 +719,12 @@ h1 span {
   max-width: none;
   padding: 12px 24px;
   width: 100%;
+}
+
+@media (max-width: 600px) {
+  .reading-search-card .search-pill {
+    padding-inline: var(--space-xs);
+  }
 }
 
 
@@ -805,6 +821,12 @@ h1 span {
   position: relative;
   text-align: center;
   z-index: 1;
+}
+
+@media (max-width: 600px) {
+  .footer-links {
+    font-size: calc(var(--text-md) + var(--font-serif-size-bump));
+  }
 }
 
 .sr-only {
