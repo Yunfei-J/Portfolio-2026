@@ -122,59 +122,57 @@
 /* ── 0.8× at ≤1000px (tablet + mobile) ───────────────────────────────── */
 @media (max-width: 1000px) {
   :root {
-    /* type scale (1× × 0.8) */
-    --text-xs: 13px;
-    --text-sm: 16px;
-    --text-md: 19px;
-    --text-lg: 26px;
-    --text-xl: 38px;
-    --text-xxl: 51px;
+    /* type scale (1× × 0.8, nearest px) */
+    --text-xs: 13px;             /* 16 */
+    --text-sm: 16px;             /* 20 */
+    --text-md: 19px;             /* 24 */
+    --text-lg: 26px;             /* 32 */
+    --text-xl: 38px;             /* 48 */
+    --text-xxl: 51px;            /* 64 */
 
-    --fs-hero: 72px;
-    --fs-hero-impact: calc(144 / 1280 * 100vw);
-    --fs-hero-sub-the: var(--text-sm);
-    --fs-hero-sub-roll: var(--text-xl);
-    --hero-sub-slot-height: var(--space-xl);
-    /* Tablet + mobile baseline (≤1000px viewport) */
-    --hero-polaroid-width: 384px;
-    --hero-polaroid-height: 455px;
-    --fs-xs: 11px;
+    --fs-hero: 72px;             /* 90 */
+    --fs-hero-impact: calc(112 / 1280 * 100vw); /* 140 */
+    --fs-hero-sub-the: 13px;     /* 16 */
+    --fs-hero-sub-roll: 29px;    /* 36 */
+    --hero-sub-slot-height: 35px; /* 44 */
+    --hero-polaroid-width: 400px; /* 500 */
+    --hero-polaroid-height: 560px; /* 700 */
+    --fs-xs: 11px;               /* 14 */
 
-    /* spacing scale (1× × 0.8) */
-    --space-micro: 3px;
-    --space-xxs: 13px;
-    --space-xs: 16px;
-    --space-sm: 19px;
-    --space-md: 26px;
-    --space-lg: 32px;
-    --space-xl: 38px;
-    --space-xxl: 45px;
-    --space-xxxl: 51px;
+    /* spacing scale (1× × 0.8, nearest px) */
+    --space-micro: 3px;          /* 4 */
+    --space-mini: 10px;          /* 12 */
+    --space-xxs: 13px;           /* 16 */
+    --space-xs: 16px;            /* 20 */
+    --space-sm: 19px;            /* 24 */
+    --space-md: 26px;            /* 32 */
+    --space-lg: 32px;            /* 40 */
+    --space-xl: 38px;            /* 48 */
+    --space-xxl: 45px;           /* 56 */
+    --space-xxxl: 51px;          /* 64 */
 
-    /* corner radius (1× × 0.8) */
-    --radius-xs: 5px;
-    --radius-sm: 6px;
-    --radius-md: 12px;
-    --radius-lg: 17px;
-    --radius-xl: 22px;
+    /* corner radius (1× × 0.8, nearest px) */
+    --radius-xs: 5px;            /* 6 */
+    --radius-sm: 6px;            /* 8 */
+    --radius-md: 13px;           /* 16 */
+    --radius-lg: 19px;           /* 24 */
+    --radius-xl: 26px;           /* 32 */
 
-    /* layout (1× × 0.8) */
-    --side-padding: 80px;
-    --hero-inner-gap: 124px;
-    --hero-timeline-pad-bottom: 40px;
-    --project-card-gap: 56px;
-    --project-card-min-h: 426px;
-    --project-visual-min-h: 370px;
+    /* layout (1× × 0.8, nearest px) */
+    --side-padding: 80px;        /* 100 */
+    --hero-inner-gap: 124px;     /* 155 */
+    --hero-timeline-pad-bottom: 51px; /* 64 */
+    --project-card-gap: 56px;    /* 70 */
+    --project-card-min-h: 426px; /* 533 */
+    --project-visual-min-h: 370px; /* 462 */
     --carousel-gap: 0px;
-    --carousel-pad-v: 64px;
-    --reading-pad-top: 141px;
-    --reading-search-bg-size: min(560px, 72vw);
-    --fs-reading-search-body: 22px;
-    --search-pill-min-h: 108px;
-    --search-pill-pad-h: 42px;
-    --search-pill-mt: 61px;
-    --hero-section-pad-right: 101px;
-    --hero-section-pad-bottom: 102px;
+    --carousel-pad-v: 70px;      /* 88 */
+    --reading-pad-top: 141px;    /* 176 */
+    --reading-search-bg-size: min(800px, 70vw); /* min(1000px, 70vw) */
+    --fs-reading-search-body: 22px; /* 28 */
+    --search-pill-min-h: 108px;  /* 135 */
+    --hero-section-pad-right: 101px; /* 126 */
+    --hero-section-pad-bottom: 102px; /* 128 */
   }
 }
 
@@ -185,9 +183,13 @@
   :root {
     --fs-reading-search-body: 18px;
     --side-padding: 1.5rem;
-    /* Phone (≤600px viewport) */
+    /* Phone hero type — sized to the polaroid lens, not the 0.8× scale */
+    --fs-hero-sub-the: 16px;
+    --fs-hero-sub-roll: 26px;
+    --hero-sub-slot-height: 32px;
+    /* Design width of the phone card. Height follows the PNG (848 × 1012). */
     --hero-polaroid-width: 386px;
-    --hero-polaroid-height: 542px;
+    --hero-polaroid-height: calc(386px * 1012 / 848);
     --project-card-gap: 42px;
     --project-visual-min-h: 300px;
     --radius-md: 12px;

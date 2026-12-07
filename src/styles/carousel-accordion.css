@@ -288,12 +288,28 @@
 
 @media (max-width: 600px) {
   .carousel-accordion-section {
+    height: 100vh;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding-block: 0;
     padding-inline: var(--space-md);
   }
 
+  .carousel-accordion__spine {
+    display: none;
+  }
+
   .carousel-accordion {
+    --accordion-height: 50vh;
     --accordion-width: min(360px, calc(100vw - 3rem - 56px));
     --accordion-spine: 56px;
+    margin-inline: 0;
+  }
+
+  .carousel-accordion__item[data-state="collapsed"] .carousel-accordion__panel {
+    opacity: 1;
+    pointer-events: auto;
+    width: var(--accordion-width);
   }
 
   .carousel-accordion__meta {

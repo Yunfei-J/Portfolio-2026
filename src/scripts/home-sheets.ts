@@ -10,9 +10,17 @@ export const HOME_SHEETS: StackedSheetsSettings = {
   topOffset: 0,
   holdDistance: "20vh",
   minHoldTime: 100,
-  minWidth: 0,
+  /* Stack only above the mobile layout. ≤600px scrolls as normal sections. */
+  minWidth: 601,
 };
 
 export function initHomeSheets() {
-  initStackedSheets(HOME_SHEETS);
+  const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  // A real phone keeps normal scroll in landscape too, where the viewport
+  // can be wider than the 600px mobile layout.
+  initStackedSheets(
+    touch
+      ? { ...HOME_SHEETS, minHoldTime: 0, minWidth: 100000 }
+      : HOME_SHEETS,
+  );
 }

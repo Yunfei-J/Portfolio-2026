@@ -3,7 +3,7 @@
  * PolaroidCard — lime-green Polaroid frame
  *
  * Desktop: 667 × 791 px SVG mask + HTML footer
- * Mobile:  482 × 678 px SVG mask + HTML footer (straightened mobile proportions)
+ * Mobile:  768 × 1020 px frame image. Subtitle and footer are placed separately.
  *
  * Lens cutouts are genuinely transparent via SVG masks.
  */
@@ -150,68 +150,23 @@ const mobileLens = {
     </div>
   </div>
 
-  <!-- ── Mobile frame (482 × 678) ─────────────────────────────────── -->
+  <!-- ── Mobile frame — artwork includes the photo and name ──────── -->
   <div class="polaroid-frame polaroid-frame--mobile">
-    <svg
-      class="polaroid-svg"
-      viewBox={`0 0 ${MOBILE.w} ${MOBILE.h}`}
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      preserveAspectRatio="xMidYMid meet"
-    >
-      <defs>
-        <filter
-          id="polaroid-texture-mobile"
-          x="-8"
-          y="-8"
-          width={MOBILE.w + 16}
-          height={MOBILE.h + 16}
-          filterUnits="userSpaceOnUse"
-          color-interpolation-filters="sRGB"
-        >
-          <feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood>
-          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend>
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.25 0.25"
-            numOctaves="3"
-            seed="6451"
-            result="noise"></feTurbulence>
-          <feDisplacementMap
-            in="shape"
-            in2="noise"
-            scale="8"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="displacedImage"></feDisplacementMap>
-          <feMerge>
-            <feMergeNode in="displacedImage"></feMergeNode>
-          </feMerge>
-        </filter>
-        <mask id="frame-mask-mobile">
-          <rect width={MOBILE.w} height={MOBILE.h} fill="white" />
-          <rect
-            x={mobileLens.x}
-            y={mobileLens.y}
-            width={mobileLens.w}
-            height={mobileLens.h}
-            rx="4"
-            fill="black"
-          />
-        </mask>
-      </defs>
-      <g filter="url(#polaroid-texture-mobile)">
-        <rect
-          width={MOBILE.w}
-          height={MOBILE.h}
-          fill="var(--polaroid-frame-fill)"
-          mask="url(#frame-mask-mobile)"
-        />
-      </g>
-    </svg>
+    <img
+      class="polaroid-frame-img"
+      src="/assets/hero/Mobile%20Polaroid%20Frame.png"
+      alt=""
+      width="848"
+      height="1012"
+      decoding="async"
+    />
+
+    <div class="polaroid-mobile-copy">
+      <slot name="mobile-copy" />
+    </div>
 
     <footer class="polaroid-footer polaroid-footer--mobile">
-      <span class="polaroid-caption">{caption}</span>
+      <span class="polaroid-caption">You are looking for</span>
       <div class="polaroid-actions">
         <button
           type="button"
@@ -510,6 +465,7 @@ const mobileLens = {
   function initPolaroidTilt() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const phone = window.matchMedia("(max-width: 600px), (hover: none) and (pointer: coarse)");
 
     document.querySelectorAll<HTMLElement>("[data-polaroid]").forEach((wrap) => {
       if (wrap.dataset.tiltReady) return;
@@ -568,7 +524,9 @@ const mobileLens = {
         if (!raf) raf = requestAnimationFrame(step);
       };
 
-      const canTilt = () => finePointer.matches && !reducedMotion.matches;
+      // Hover tilt, foil, shine, and glare are off. Flip still runs on desktop.
+      const hoverEffects = false;
+      const canTilt = () => hoverEffects && finePointer.matches && !reducedMotion.matches;
 
       wrap.addEventListener("pointerenter", () => {
         hovering = true;
@@ -651,7 +609,7 @@ const mobileLens = {
       };
 
       const startFlip = () => {
-        if (flipping || reducedMotion.matches) return;
+        if (flipping || reducedMotion.matches || phone.matches) return;
         flipping = true;
         settling = false;
         onBack = false;
@@ -942,6 +900,13 @@ const mobileLens = {
     display: none;
   }
 
+  .polaroid-frame-img {
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
+
   .polaroid-svg {
     display: block;
     height: 100%;
@@ -1002,7 +967,7 @@ const mobileLens = {
   }
 
   .polaroid-footer--mobile {
-    bottom: calc(var(--frame-y) + 70 * var(--s));
+    bottom: calc(var(--frame-y) + 40 * var(--s));
     font-size: calc(25 * var(--s));
     height: calc(116 * var(--s));
     left: calc(var(--frame-x) + 12.5 * var(--s));
@@ -1095,6 +1060,86 @@ const mobileLens = {
       inset: auto;
       position: relative;
       width: 100%;
+    }
+
+    .polaroid-frame--mobile .polaroid-holo {
+      display: none;
+    }
+
+    .polaroid-mobile-copy {
+      align-items: flex-start;
+      display: flex;
+      flex-direction: column;
+      gap: 2.8cqw;
+      left: 10%;
+      position: absolute;
+      right: 10%;
+      top: 66%;
+      z-index: 2;
+    }
+
+    .polaroid-mobile-copy :global(.hero-mobile-sub) {
+      align-items: center;
+      display: flex;
+      gap: 1.4cqw;
+      justify-content: flex-start;
+    }
+
+    .polaroid-mobile-copy :global(.hero-sub-the) {
+      color: #1c1c1c;
+      font-family: var(--font-serif);
+      font-size: 6cqw;
+      letter-spacing: 0.1em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .polaroid-mobile-copy :global(.hero-sub-ticker) {
+      --hero-slot-h: 8.4cqw;
+      background: #6a7324;
+      height: var(--hero-slot-h);
+    }
+
+    .polaroid-mobile-copy :global(.hero-sub-ticker-inner) {
+      font-weight: 500;
+    }
+
+    .polaroid-mobile-copy :global(.hero-sub-ticker-inner span) {
+      font-size: 6cqw;
+      height: var(--hero-slot-h);
+      letter-spacing: 0.04em;
+      padding: 0 2.2cqw;
+    }
+
+    .polaroid-mobile-copy :global(.hero-sub-role) {
+      color: #1c1c1c;
+      font-size: 6cqw;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      text-align: left;
+      margin-top: 2cqw;
+    }
+
+    .polaroid-footer--mobile {
+      bottom: 7.5%;
+      color: #1c1c1c;
+      font-family: var(--font-serif);
+      font-size: 4.4cqw;
+      height: auto;
+      left: 10%;
+      letter-spacing: 0.01em;
+      padding: 0;
+      right: 10%;
+    }
+
+    .polaroid-footer--mobile .polaroid-actions {
+      gap: 3.2cqw;
+    }
+
+    .polaroid-footer--mobile .polaroid-actions svg,
+    .polaroid-footer--mobile .polaroid-like {
+      height: 5.2cqw;
+      width: 5.2cqw;
     }
 
     .polaroid-back-clip--desktop {

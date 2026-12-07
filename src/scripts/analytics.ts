@@ -158,7 +158,17 @@ export function notifyVisit() {
     path: location.pathname,
     title: document.title,
     referrer: document.referrer,
+    device: visitDevice(),
   });
+}
+
+function visitDevice() {
+  const ua = navigator.userAgent || "";
+  const iPadOs = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  if (iPadOs || /iPad|Tablet|PlayBook|Silk/i.test(ua)) return "tablet";
+  if (/Android/i.test(ua) && !/Mobile/i.test(ua)) return "tablet";
+  if (/Mobi|iPhone|iPod|Android/i.test(ua)) return "mobile";
+  return "desktop";
 }
 
 const CLICK_LABELS: Record<string, string> = {

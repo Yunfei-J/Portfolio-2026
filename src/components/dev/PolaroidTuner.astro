@@ -230,6 +230,12 @@ const groups: { title: string; controls: Control[] }[] = [
     z-index: 10000;
   }
 
+  @media (max-width: 600px) {
+    .polaroid-tuner {
+      display: none;
+    }
+  }
+
   .polaroid-tuner:not([open]) {
     width: auto;
   }

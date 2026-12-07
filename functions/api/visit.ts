@@ -1,3 +1,4 @@
+import { deviceFrom } from "../device";
 import { placeFrom } from "../place";
 
 interface Env {
@@ -10,6 +11,7 @@ interface VisitBody {
   path?: string;
   title?: string;
   referrer?: string;
+  device?: string;
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
@@ -42,7 +44,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       Click: pageUrl,
       Tags: "eyes",
     },
-    body: `${path}\nFrom ${placeFrom(request)}\nReferrer: ${referrer}`,
+    body: `${path}\nFrom ${placeFrom(request)}\nDevice: ${deviceFrom(request, body.device)}\nReferrer: ${referrer}`,
   });
 
   if (sent.ok) {

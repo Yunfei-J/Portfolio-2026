@@ -76,6 +76,17 @@ button {
   opacity: var(--home-sheet-opacity, 1);
 }
 
+@media (max-width: 600px) {
+  .home-sheet {
+    position: relative;
+    top: auto;
+  }
+
+  .home-sheet > * {
+    opacity: 1;
+  }
+}
+
 
 /* Registered so the stage fill can ease between the two hero colours. */
 @property --hero-bg {
@@ -222,6 +233,75 @@ button {
 .hero-section:not([data-polaroid-sharp]) .hero-polaroid-wrap:not(.is-flipped),
 .hero-section:not([data-polaroid-sharp]) .hero-subtitle {
   filter: blur(var(--hero-focus-blur, 0px));
+}
+
+/* A changing blur re-rasters the polaroid's SVG filters. Phones can't do that
+   during scroll; the card stays sharp and the layer can stay cached. */
+@media (hover: none) and (pointer: coarse) {
+  .hero-section .hero-polaroid-wrap,
+  .hero-section .hero-subtitle {
+    filter: none;
+    will-change: auto;
+  }
+}
+
+/* The sticky hero scrubs a full-viewport noise filter and a displacement-mapped
+   polaroid while the timeline panel changes height. Phones repaint that for
+   about a second per frame. The timeline stays open in normal flow: the year
+   row sits on the first screen, and the skill lines follow as you scroll. */
+@media (max-width: 600px), (hover: none) and (pointer: coarse) {
+  .hero-section {
+    height: calc(var(--hero-screen-height, 100dvh) + var(--hero-timeline-height, 0px));
+    overflow: visible;
+  }
+
+  .hero-stage {
+    height: var(--hero-screen-height, 100dvh);
+    overflow: visible;
+    position: relative;
+  }
+
+  .hero-bottom-panel {
+    bottom: auto;
+    height: auto;
+    overflow: visible;
+    top: calc(100% - var(--hero-year-bar-height));
+  }
+
+  .hero-timelines {
+    background: #111;
+    display: block;
+    flex: none;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .hero-timelines-noise {
+    display: none;
+  }
+
+  .hero-stage-bg g,
+  .hero-section .polaroid-svg g,
+  .hero-section .polaroid-back-torn {
+    filter: none;
+  }
+
+  .hero-section .polaroid-wrap .polaroid-tilt {
+    cursor: default;
+    transform: none;
+    transform-style: flat;
+    will-change: auto;
+  }
+
+  .hero-polaroid-wrap.is-flipped .polaroid-tilt {
+    transform:
+      perspective(var(--polaroid-perspective, 1400px))
+      rotateY(calc((var(--ry) + var(--flip)) * 1deg))
+      rotateX(calc(var(--rx) * 1deg))
+      scale(var(--pop));
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
 }
 
 /* While the card is turning, lift it over the name, subtitle, and year bar. */
@@ -478,19 +558,42 @@ h1 span {
 
 @media (max-width: 600px) {
   .hero-timelines {
+    background: #5e624b;
     padding-inline: var(--side-padding);
   }
 
   .hero-year-bar {
+    background: #f3f5ed;
+    color: #484f20;
     padding-inline: var(--side-padding);
   }
 
   .skill-track-main {
-    gap: 1rem;
+    gap: 0.5rem;
   }
 
   .skill-label {
-    white-space: normal;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  /* Later skills start mid-timeline. Keep the name just left of the first
+     diamond instead of covering the line or sitting a year back. */
+  .skill-track:not([style="--start-index: 0"]) .skill-track-main {
+    --first-dot: calc(100% * 1.5 / (var(--year-count) - var(--start-index)));
+    min-height: 1.25rem;
+  }
+
+  .skill-track:not([style="--start-index: 0"]) .skill-label {
+    position: absolute;
+    right: calc(100% - var(--first-dot) + 0.9rem);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+  }
+
+  .skill-track:not([style="--start-index: 0"]) .skill-line {
+    margin-left: calc(var(--first-dot) - 0.4rem);
   }
 
   .spotlight-layers {
@@ -502,47 +605,47 @@ h1 span {
     grid-template-columns: 1fr;
   }
 
-  /* ── Mobile hero — centered Polaroid composition ─────────────────── */
+  /* Left inset stays. The card runs past the right edge so that side is cropped. */
+  .hero-section {
+    --hero-bg: #e5e9ce;
+    overflow: clip;
+  }
+
   .hero-polaroid-wrap {
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%) translateY(var(--hero-parallax-y, 0px));
+    aspect-ratio: 848 / 1012;
+    height: auto;
+    left: max(12px, calc((100% - var(--hero-polaroid-width)) / 2));
+    right: -10%;
+    top: 48%;
+    transform: translateY(-50%) translateY(var(--hero-parallax-y, 0px));
+    width: auto;
   }
 
+  /* Shadow sits on the wrapper. On the image itself it is clipped at the photo edge. */
   .hero-polaroid-inner {
-    transform: rotate(-7deg);
+    filter:
+      drop-shadow(0px 0px 16px rgba(0, 0, 0, 0.08))
+      drop-shadow(0px 0px 2px rgba(0, 0, 0, 0.08));
+    transform: rotate(-6deg);
   }
 
-  .hero-hi {
-    font-size: 96px;
-    left: 50%;
-    line-height: 1;
-    right: auto;
-    top: 14%;
-    transform: translateX(-50%);
+  /* Name and subtitle are in the frame artwork, or placed later. Keep the
+     heading available to assistive tech without painting it over the photo. */
+  .hero-hi,
+  .hero-subtitle {
+    display: none;
   }
 
   .hero-name {
-    font-size: 120px;
-    left: 50%;
-    line-height: 0.88;
-    right: auto;
-    top: 25%;
-    transform: translateX(-50%);
-  }
-
-  .hero-subtitle {
-    top: 52%;
-    transform: translate(-50%, -50%) translateY(var(--hero-parallax-y, 0px));
-    width: min(68vw, 21rem);
-  }
-
-  .hero-sub-the {
-    color: #000;
-  }
-
-  .hero-sub-role {
-    color: #000;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
   }
 }
 
@@ -575,6 +678,13 @@ h1 span {
   overflow: clip;
   padding: var(--space-lg) var(--space-lg) var(--space-xxl);
   width: 75%;
+}
+
+@media (max-width: 600px) {
+  .reading-search-card {
+    padding: var(--space-md);
+    width: 80vw;
+  }
 }
 
 .reading-search-card h1 {

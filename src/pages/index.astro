@@ -41,7 +41,22 @@ const renderedCarousel = carouselProjects;
           <!-- z:3 — Polaroid (rotated, sandwiched between title halves) -->
           <div class="hero-polaroid-wrap">
             <div class="hero-polaroid-inner">
-              <PolaroidCard />
+              <PolaroidCard>
+                <div slot="mobile-copy" class="hero-mobile-subline">
+                  <div class="hero-mobile-sub">
+                    <span class="hero-sub-the">That</span>
+                    <div class="hero-sub-ticker" role="marquee" aria-label="Key qualities">
+                      <div class="hero-sub-ticker-inner">
+                        <span>PERCEPTIVE</span>
+                        <span>PRACTICAL</span>
+                        <span>PROACTIVE</span>
+                        <span aria-hidden="true">PERCEPTIVE</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="hero-sub-role">PRODUCT DESIGNER</p>
+                </div>
+              </PolaroidCard>
             </div>
           </div>
 
@@ -340,6 +355,12 @@ const renderedCarousel = carouselProjects;
         var parallaxMax = window.innerHeight * 0.6;
         var lockLength = window.innerHeight;
         var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var phoneHero = window.matchMedia(
+          "(max-width: 600px), (hover: none) and (pointer: coarse)"
+        );
+        var scrollScheduled = false;
+        var lastReveal = "";
+        var listening = false;
 
         var focusDelay = 0.2;
 
@@ -395,9 +416,35 @@ const renderedCarousel = carouselProjects;
           return true;
         }
 
+        function heroIsStatic() {
+          return phoneHero.matches;
+        }
+
+        /* No sticky scrub on a phone: growing the timeline restacks the
+           filtered stage on every frame. The year row stays on the first
+           screen; the open skill lines continue below it. */
+        function applyStaticHero() {
+          heroSection.style.setProperty("--hero-scroll-length", "0px");
+          heroSection.style.setProperty("--hero-panel-reveal", "0");
+          heroSection.style.setProperty("--hero-parallax-y", "0px");
+          setFocusBlur(0);
+          timelines.setAttribute("aria-hidden", "false");
+          heroSection.style.setProperty(
+            "--hero-screen-height",
+            document.documentElement.clientHeight + "px"
+          );
+          heroSection.style.setProperty("--hero-year-bar-height", yearBar.offsetHeight + "px");
+          heroSection.style.setProperty("--hero-timeline-height", timelines.offsetHeight + "px");
+        }
+
         function updateHeroScroll() {
           if (reducedMotion.matches) {
             applyReducedMotion();
+            return;
+          }
+
+          if (heroIsStatic()) {
+            applyStaticHero();
             return;
           }
 
@@ -406,38 +453,70 @@ const renderedCarousel = carouselProjects;
             0,
             1
           );
-          heroSection.style.setProperty("--hero-panel-reveal", String(progress));
+          var reveal = progress.toFixed(3);
+          if (reveal !== lastReveal) {
+            lastReveal = reveal;
+            heroSection.style.setProperty("--hero-panel-reveal", reveal);
+          }
+          timelines.setAttribute("aria-hidden", progress > 0 ? "false" : "true");
+
           heroSection.style.setProperty(
             "--hero-parallax-y",
             -progress * parallaxMax + "px"
           );
           setFocusBlur(focusAmount(progress) * focusMax);
-          timelines.setAttribute("aria-hidden", progress > 0 ? "false" : "true");
         }
 
-        if (applyReducedMotion()) return;
+        function onScroll() {
+          if (scrollScheduled) return;
+          scrollScheduled = true;
+          requestAnimationFrame(function () {
+            scrollScheduled = false;
+            updateHeroScroll();
+          });
+        }
 
-        measureHero();
-        updateHeroScroll();
-        window.addEventListener("scroll", updateHeroScroll, { passive: true });
-        window.addEventListener("resize", function () {
-          measureHero();
-          updateHeroScroll();
-        });
-        if (typeof ResizeObserver !== "undefined") {
+        function setScrollListening(on) {
+          if (on === listening) return;
+          listening = on;
+          if (on) window.addEventListener("scroll", onScroll, { passive: true });
+          else window.removeEventListener("scroll", onScroll);
+        }
+
+        var skillObserved = false;
+        function observeSkills() {
+          if (skillObserved || typeof ResizeObserver === "undefined") return;
           var skillMap = timelines.querySelector(".skill-map");
-          if (skillMap) {
-            new ResizeObserver(function () {
-              measureHero();
-              updateHeroScroll();
-            }).observe(skillMap);
-          }
+          if (!skillMap) return;
+          skillObserved = true;
+          new ResizeObserver(function () {
+            if (heroIsStatic() || reducedMotion.matches) return;
+            measureHero();
+            updateHeroScroll();
+          }).observe(skillMap);
         }
-        reducedMotion.addEventListener("change", function () {
-          if (applyReducedMotion()) return;
+
+        function syncHero() {
+          if (reducedMotion.matches) {
+            setScrollListening(false);
+            applyReducedMotion();
+            return;
+          }
+          if (heroIsStatic()) {
+            setScrollListening(false);
+            applyStaticHero();
+            return;
+          }
+          setScrollListening(true);
+          observeSkills();
           measureHero();
           updateHeroScroll();
-        });
+        }
+
+        syncHero();
+        window.addEventListener("resize", syncHero);
+        phoneHero.addEventListener("change", syncHero);
+        reducedMotion.addEventListener("change", syncHero);
       })();
 
       // ── Horizontal project accordion ─────────────────────────────────────
@@ -449,17 +528,21 @@ const renderedCarousel = carouselProjects;
           root.querySelectorAll(".carousel-accordion__item"),
         );
         var activeIdx = 0;
+        var phone = window.matchMedia("(max-width: 600px)");
+
+        function setItem(item, isActive) {
+          item.dataset.state = isActive ? "active" : "collapsed";
+          var link = item.querySelector(".carousel-accordion__panel-link");
+          var spine = item.querySelector(".carousel-accordion__spine");
+          if (link) link.tabIndex = isActive ? 0 : -1;
+          if (spine) spine.setAttribute("aria-expanded", isActive ? "true" : "false");
+        }
 
         function goTo(idx) {
           if (idx < 0 || idx >= items.length || idx === activeIdx) return;
           activeIdx = idx;
           items.forEach(function (item, i) {
-            var isActive = i === activeIdx;
-            item.dataset.state = isActive ? "active" : "collapsed";
-            var link = item.querySelector(".carousel-accordion__panel-link");
-            var spine = item.querySelector(".carousel-accordion__spine");
-            if (link) link.tabIndex = isActive ? 0 : -1;
-            if (spine) spine.setAttribute("aria-expanded", isActive ? "true" : "false");
+            setItem(item, i === activeIdx);
           });
 
           var activeItem = items[activeIdx];
@@ -472,13 +555,39 @@ const renderedCarousel = carouselProjects;
           }
         }
 
+        function expandAll() {
+          items.forEach(function (item) {
+            setItem(item, true);
+          });
+        }
+
+        function syncAccordion() {
+          if (phone.matches) expandAll();
+          else {
+            items.forEach(function (item, i) {
+              setItem(item, i === activeIdx);
+            });
+          }
+        }
+
         items.forEach(function (item, i) {
           var spine = item.querySelector(".carousel-accordion__spine");
           if (!spine) return;
           spine.addEventListener("click", function () {
+            if (phone.matches) {
+              item.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest",
+                inline: "center",
+              });
+              return;
+            }
             goTo(i);
           });
         });
+
+        syncAccordion();
+        phone.addEventListener("change", syncAccordion);
       })();
 
     </script>
