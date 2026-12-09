@@ -45,6 +45,7 @@ export const oowlsSections: CaseStudySection[] = [
       },
       {
         type: "captionedGallery",
+        align: "center",
         heading: "Delivered design",
         images: [
           {
@@ -59,6 +60,7 @@ export const oowlsSections: CaseStudySection[] = [
       },
       {
         type: "captionedGallery",
+        align: "center",
         columns: 2,
         group: "attach",
         imageRadius: "xl",

@@ -130,16 +130,26 @@ const { block } = Astro.props;
   block.type === "figure" &&
     (block.caption ? (
       <figure class="case-study-body-figure">
-        <img src={block.image.src} alt={block.image.alt} loading="lazy" />
+        <picture>
+          {block.image.mobileSrc ? (
+            <source media="(max-width: 600px)" srcset={block.image.mobileSrc} />
+          ) : null}
+          <img src={block.image.src} alt={block.image.alt} loading="lazy" />
+        </picture>
         <figcaption>{block.caption}</figcaption>
       </figure>
     ) : (
-      <img
-        class="case-study-body-image"
-        src={block.image.src}
-        alt={block.image.alt}
-        loading="lazy"
-      />
+      <picture>
+        {block.image.mobileSrc ? (
+          <source media="(max-width: 600px)" srcset={block.image.mobileSrc} />
+        ) : null}
+        <img
+          class="case-study-body-image"
+          src={block.image.src}
+          alt={block.image.alt}
+          loading="lazy"
+        />
+      </picture>
     ))
 }
 
@@ -150,6 +160,7 @@ const { block } = Astro.props;
         "case-study-gallery",
         block.columns && `case-study-gallery--${block.columns}`,
         block.surface === "paper" && "case-study-gallery--paper",
+        block.align === "center" && "case-study-gallery--center",
       ]}
     >
       {block.images.map((image) =>

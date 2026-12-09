@@ -13,11 +13,20 @@ type Props = {
 const { items } = Astro.props;
 ---
 
-<nav
-  class="case-toc is-expanded"
-  data-case-toc
-  aria-label="Table of contents"
->
+<div class="case-toc-shell" data-case-toc-shell>
+  <button
+    type="button"
+    class="case-toc-backdrop"
+    data-case-toc-close
+    aria-label="Close table of contents"
+    tabindex="-1"
+  ></button>
+  <nav
+    id="case-toc-drawer"
+    class="case-toc is-expanded"
+    data-case-toc
+    aria-label="Table of contents"
+  >
   <div class="case-toc-actions">
     <CaseStudyBackLink class="case-toc-back" />
     <button
@@ -66,17 +75,63 @@ const { items } = Astro.props;
     }
     </ol>
   </div>
-</nav>
+  </nav>
+</div>
+
+<div class="case-fab" data-case-fab>
+  <button
+    type="button"
+    class="case-study-back case-fab-menu"
+    data-case-toc-open
+    aria-label="Open table of contents"
+    aria-controls="case-toc-drawer"
+  >
+    <svg
+      width="48"
+      height="48"
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <rect width="64" height="64" rx="32" fill="black" fill-opacity="0.05"></rect>
+      <path d="M22 24.5H42V27.6H22V24.5ZM22 30.45H42V33.55H22V30.45ZM22 36.4H42V39.5H22V36.4Z" fill="#787878"></path>
+    </svg>
+  </button>
+  <button
+    type="button"
+    class="case-study-back case-fab-next"
+    data-case-fab-next
+    aria-label="Next section"
+    tabindex="-1"
+  >
+    <svg
+      width="48"
+      height="48"
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <rect width="64" height="64" rx="32" fill="black" fill-opacity="0.05"></rect>
+      <path
+        d="M24.832 35.096L21.856 33.464L31.168 24.792L33.28 27.032L24.832 35.096ZM41.824 35H24.224V31.896H41.824V35ZM31.264 42.072L21.856 33.464L24.8 31.8L33.344 39.8L31.264 42.072Z"
+        fill="#787878"></path>
+    </svg>
+  </button>
+</div>
 
 <script>
   function initCaseToc() {
+    var shell = document.querySelector("[data-case-toc-shell]");
     var toc = document.querySelector("[data-case-toc]");
-    if (!toc) return;
+    if (!toc || !shell) return;
 
     if (toc._tocAbort) toc._tocAbort.abort();
     var ac = new AbortController();
     toc._tocAbort = ac;
     var signal = ac.signal;
+    var mobileDrawer = window.matchMedia("(max-width: 600px)");
 
     var links = Array.from(toc.querySelectorAll("[data-toc-link]"));
     var indicator = toc.querySelector("[data-toc-indicator]");
@@ -100,6 +155,26 @@ const { items } = Astro.props;
     var topButton = toc.querySelector(".case-toc-top");
     var SHOW_BACK_AFTER = 400;
     var HIDE_BACK_NEAR_TOP = 80;
+    var closeTriggers = shell.querySelectorAll("[data-case-toc-close]");
+    var openTriggers = document.querySelectorAll("[data-case-toc-open]");
+
+    function setDrawerOpen(open) {
+      shell.classList.toggle("is-open", open);
+      document.body.classList.toggle("case-toc-drawer-open", open);
+      openTriggers.forEach(function (el) {
+        el.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      closeTriggers.forEach(function (el) {
+        el.setAttribute("tabindex", open ? "0" : "-1");
+        el.setAttribute("aria-hidden", open ? "false" : "true");
+      });
+      if (open) {
+        requestAnimationFrame(function () {
+          syncRailTrack();
+          moveIndicator(activeIndex);
+        });
+      }
+    }
 
     function setActive(index) {
       if (index < 0 || index >= links.length || index === activeIndex) return;
@@ -258,6 +333,7 @@ const { items } = Astro.props;
           if (!target) return;
           lockScrollTo(index);
           target.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (mobileDrawer.matches) setDrawerOpen(false);
           if (
             !alwaysExpanded &&
             window.matchMedia("(max-width: 900px)").matches
@@ -269,7 +345,151 @@ const { items } = Astro.props;
       );
     });
 
+    openTriggers.forEach(function (trigger) {
+      trigger.addEventListener(
+        "click",
+        function () {
+          if (!mobileDrawer.matches) return;
+          setDrawerOpen(true);
+        },
+        { signal: signal },
+      );
+    });
+
+    closeTriggers.forEach(function (trigger) {
+      trigger.addEventListener(
+        "click",
+        function () {
+          setDrawerOpen(false);
+        },
+        { signal: signal },
+      );
+    });
+
+    document.addEventListener(
+      "pointerdown",
+      function (e) {
+        if (!mobileDrawer.matches || !shell.classList.contains("is-open")) return;
+        var target = e.target;
+        if (!(target instanceof Node)) return;
+        if (toc.contains(target)) return;
+        setDrawerOpen(false);
+      },
+      { capture: true, signal: signal },
+    );
+
+    document.addEventListener(
+      "keydown",
+      function (e) {
+        if (e.key === "Escape" && shell.classList.contains("is-open")) {
+          setDrawerOpen(false);
+        }
+      },
+      { signal: signal },
+    );
+
+    mobileDrawer.addEventListener(
+      "change",
+      function () {
+        if (!mobileDrawer.matches) setDrawerOpen(false);
+      },
+      { signal: signal },
+    );
+
     window.addEventListener("scroll", queueScrollSync, { passive: true, signal: signal });
+
+    var fab = document.querySelector("[data-case-fab]");
+    var fabNext = fab && fab.querySelector("[data-case-fab-next]");
+    var fabButtons = fab ? fab.querySelectorAll("button") : [];
+    var FAST_SPEED = 1.3;
+    var FAB_HIDE_AFTER = 2500;
+    var fabSpeed = 0;
+    var fabY = window.scrollY;
+    var fabT = performance.now();
+    var fabHideTimer = 0;
+
+    function nextSectionIndex() {
+      var markerY = window.innerHeight * markerRatio;
+      if (sections[0].getBoundingClientRect().top > markerY) return 0;
+      var current = lockedIndex >= 0 ? lockedIndex : getActiveIndexFromScroll();
+      return current + 1;
+    }
+
+    function syncFabNext() {
+      if (!fabNext) return;
+      fabNext.disabled = nextSectionIndex() >= sections.length;
+    }
+
+    function setFabVisible(visible) {
+      if (!fab) return;
+      fab.classList.toggle("is-visible", visible);
+      fab.setAttribute("aria-hidden", visible ? "false" : "true");
+      fabButtons.forEach(function (el) {
+        if (visible) el.removeAttribute("tabindex");
+        else el.setAttribute("tabindex", "-1");
+      });
+    }
+
+    function scheduleFabHide() {
+      clearTimeout(fabHideTimer);
+      fabHideTimer = setTimeout(function () {
+        if (fab.matches(":hover") || fab.querySelector(":focus-visible")) {
+          scheduleFabHide();
+          return;
+        }
+        setFabVisible(false);
+      }, FAB_HIDE_AFTER);
+    }
+
+    if (fab) {
+      if (mobileDrawer.matches) setFabVisible(true);
+
+      mobileDrawer.addEventListener(
+        "change",
+        function () {
+          setFabVisible(mobileDrawer.matches);
+        },
+        { signal: signal },
+      );
+
+      window.addEventListener(
+        "scroll",
+        function () {
+          if (mobileDrawer.matches) return;
+          var now = performance.now();
+          var y = window.scrollY;
+          var dt = Math.max(1, now - fabT);
+          var speed = Math.abs(y - fabY) / dt;
+          fabSpeed = dt > 120 ? speed : fabSpeed * 0.6 + speed * 0.4;
+          fabY = y;
+          fabT = now;
+          if (fabSpeed < FAST_SPEED) return;
+          syncFabNext();
+          setFabVisible(true);
+          scheduleFabHide();
+        },
+        { passive: true, signal: signal },
+      );
+
+      if (fabNext) {
+        fabNext.addEventListener(
+          "click",
+          function () {
+            var index = nextSectionIndex();
+            var target = sections[index];
+            if (!target) return;
+            lockScrollTo(index);
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+            scheduleFabHide();
+          },
+          { signal: signal },
+        );
+      }
+
+      signal.addEventListener("abort", function () {
+        clearTimeout(fabHideTimer);
+      });
+    }
 
     if (!alwaysExpanded) {
       toc.addEventListener(

@@ -51,12 +51,17 @@ function withGalleryRows(blocks: CanonicalBlock[]) {
         {section.blocks?.length ? (
           <>
             {section.eyebrow ? (
-              <p
+              <button
+                type="button"
                 class="case-study-section-eyebrow"
+                data-case-toc-open
                 id={section.title ? undefined : `${section.id}-eyebrow`}
+                aria-haspopup="dialog"
+                aria-controls="case-toc-drawer"
+                aria-expanded="false"
               >
                 {section.eyebrow}
-              </p>
+              </button>
             ) : null}
             {groupBlocks(section.blocks, { heading: section.title, intro: section.intro }).map(
               (group) =>

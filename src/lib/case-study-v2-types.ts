@@ -1,6 +1,8 @@
 export type CaseStudyImage = {
   src: string;
   alt: string;
+  /** Used at the phone breakpoint instead of `src`. */
+  mobileSrc?: string;
 };
 
 export type CaseStudyMetaLine = {
@@ -97,6 +99,8 @@ export type CaptionedGalleryBlock = BlockBase & {
   surface?: "paper";
   /** Corner radius token for images in this gallery only (`xs`–`xl`). */
   imageRadius?: "xs" | "sm" | "md" | "lg" | "xl";
+  /** Center the images and captions in this gallery. */
+  align?: "center";
 };
 
 /** One image with optional caption. */

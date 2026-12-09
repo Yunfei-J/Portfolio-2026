@@ -524,9 +524,9 @@ const mobileLens = {
         if (!raf) raf = requestAnimationFrame(step);
       };
 
-      // Hover tilt, foil, shine, and glare are off. Flip still runs on desktop.
-      const hoverEffects = false;
-      const canTilt = () => hoverEffects && finePointer.matches && !reducedMotion.matches;
+      // Hover tilt, foil, shine, and glare run on the desktop breakpoint only.
+      const desktop = window.matchMedia("(min-width: 1001px)");
+      const canTilt = () => desktop.matches && finePointer.matches && !reducedMotion.matches;
 
       wrap.addEventListener("pointerenter", () => {
         hovering = true;
@@ -574,6 +574,14 @@ const mobileLens = {
       wrap.addEventListener("pointerleave", () => {
         if (flipping) return;
         holdLime = false;
+        hovering = false;
+        settling = true;
+        for (const [key, value] of Object.entries(rest)) springs[key as keyof typeof rest].t = value;
+        kick();
+      });
+
+      desktop.addEventListener("change", () => {
+        if (canTilt() || flipping) return;
         hovering = false;
         settling = true;
         for (const [key, value] of Object.entries(rest)) springs[key as keyof typeof rest].t = value;
@@ -1098,10 +1106,26 @@ const mobileLens = {
       --hero-slot-h: 8.4cqw;
       background: #6a7324;
       height: var(--hero-slot-h);
+      isolation: isolate;
+      position: relative;
+    }
+
+    .polaroid-mobile-copy :global(.hero-sub-ticker)::before {
+      background-image: url("/assets/hero-grain.png");
+      background-size: 128px 128px;
+      content: "";
+      inset: 0;
+      mix-blend-mode: overlay;
+      opacity: 0.7;
+      pointer-events: none;
+      position: absolute;
+      z-index: 0;
     }
 
     .polaroid-mobile-copy :global(.hero-sub-ticker-inner) {
       font-weight: 500;
+      position: relative;
+      z-index: 1;
     }
 
     .polaroid-mobile-copy :global(.hero-sub-ticker-inner span) {

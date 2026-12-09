@@ -134,6 +134,28 @@ button {
   z-index: 0;
 }
 
+/* Phone only, under the polaroid (z-index 3). The cover, blurred until it reads as color. */
+.hero-iridescence {
+  display: none;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+
+.hero-iridescence img {
+  filter: blur(56px) saturate(1.4);
+  height: 160%;
+  left: 50%;
+  object-fit: cover;
+  opacity: 0.85;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 160%;
+}
+
 .hero-bottom-panel {
   bottom: 0;
   display: flex;
@@ -209,7 +231,7 @@ button {
   color: #fff;
   font-family: Impact, "Arial Black", sans-serif;
   font-size: var(--fs-hero-impact);
-  left: 22%;
+  left: 21.7%;
   line-height: 0.85;
   position: absolute;
   top: 18%;
@@ -331,7 +353,7 @@ button {
   margin: 0;
   pointer-events: none;
   position: absolute;
-  right: 22%;
+  right: 21.7%;
   top: 18%;
   white-space: nowrap;
   z-index: 4;
@@ -558,9 +580,15 @@ h1 span {
 
 @media (max-width: 600px) {
   .hero-timelines {
-    background: #5e624b;
+    background: #e5e9ce;
+    color: #6f7358;
     padding-bottom: var(--space-sm);
     padding-inline: var(--side-padding);
+  }
+
+  .hero-timelines .skill-line,
+  .hero-timelines .skill-dot {
+    background: #6f7358;
   }
 
   .hero-year-bar {
@@ -610,6 +638,14 @@ h1 span {
   .hero-section {
     --hero-bg: #e5e9ce;
     overflow: clip;
+  }
+
+  .hero-stage-bg g {
+    filter: url(#hero-stage-noise-mobile);
+  }
+
+  .hero-iridescence {
+    display: block;
   }
 
   .hero-polaroid-wrap {

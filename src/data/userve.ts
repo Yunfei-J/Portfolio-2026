@@ -7,9 +7,16 @@ import type {
 const ASSET_DIR = "/assets/case-studies";
 const SOLUTION_DIR = "/assets/uServe-solution";
 
-const image = (filename: string, alt: string): CaseStudyImage => ({
-  src: `${ASSET_DIR}/${filename}`,
+const image = (
+  filename: string,
+  alt: string,
+  mobileFilename?: string,
+): CaseStudyImage => ({
+  src: encodeURI(`${ASSET_DIR}/${filename}`),
   alt,
+  ...(mobileFilename
+    ? { mobileSrc: encodeURI(`${ASSET_DIR}/${mobileFilename}`) }
+    : {}),
 });
 
 const solutionImage = (filename: string, alt: string): CaseStudyImage => ({
@@ -201,6 +208,7 @@ export const userveSections: CaseStudySection[] = [
         image: image(
           "Identified Problems.png",
           "Identified problems synthesized from discovery research",
+          "Identified Problems - Mobile.png",
         ),
       },
     ],
