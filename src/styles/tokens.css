@@ -123,9 +123,9 @@
 @media (max-width: 1000px) {
   :root {
     /* type scale (1× × 0.8, nearest px) */
-    --text-xs: 13px;             /* 16 */
-    --text-sm: 16px;             /* 20 */
-    --text-md: 19px;             /* 24 */
+    --text-xs: 14px;             /* 16 */
+    --text-sm: 18px;             /* 20 */
+    --text-md: 20px;             /* 24 */
     --text-lg: 26px;             /* 32 */
     --text-xl: 38px;             /* 48 */
     --text-xxl: 51px;            /* 64 */

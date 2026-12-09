@@ -719,14 +719,16 @@ h1 span {
 
 @media (max-width: 600px) {
   .reading-search {
-    height: 60vh;
+    height: auto;
     justify-content: center;
     min-height: 60vh;
-    padding-block: 0;
+    overflow: visible;
+    padding-block: var(--reading-pad-top) 6rem;
     padding-inline: 0;
   }
 
   .reading-search-card {
+    border-radius: 16px;
     padding: var(--space-sm);
     width: 90vw;
     gap: var(--space-sm);
@@ -759,6 +761,7 @@ h1 span {
 
 @media (max-width: 600px) {
   .reading-search-card .search-pill {
+    padding-block: 8px;
     padding-inline: var(--space-xs);
   }
 }
@@ -837,6 +840,12 @@ h1 span {
   letter-spacing: var(--tracking);
   line-height: 1;
   padding: 8px 16px;
+}
+
+@media (max-width: 600px) {
+  .reading-search-card .large-tags button {
+    padding-inline: 12px;
+  }
 }
 
 .reading-search-card .search-results {
@@ -981,6 +990,12 @@ h1 span {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 0.5rem;
+}
+
+@media (max-width: 600px) {
+  .search-result-tags {
+    gap: 4px 6px;
+  }
 }
 
 .search-result-tags span {
