@@ -1,4 +1,5 @@
 ---
+import "../styles/polaroid-foil.css";
 /**
  * PolaroidCard — lime-green Polaroid frame
  *
@@ -804,53 +805,6 @@ const mobileLens = {
         calc(var(--lens-w) * var(--s)) calc(var(--lens-h) * var(--s)) no-repeat;
     mask-composite: exclude;
     position: absolute;
-  }
-
-  .polaroid-holo-foil {
-    background-blend-mode: overlay;
-    background-image:
-      repeating-linear-gradient(
-        var(--polaroid-foil-angle),
-        var(--polaroid-foil-1) 0%,
-        var(--polaroid-foil-2) calc(var(--polaroid-foil-band) * 1),
-        var(--polaroid-foil-3) calc(var(--polaroid-foil-band) * 2),
-        var(--polaroid-foil-4) calc(var(--polaroid-foil-band) * 3),
-        var(--polaroid-foil-5) calc(var(--polaroid-foil-band) * 4),
-        var(--polaroid-foil-6) calc(var(--polaroid-foil-band) * 5),
-        var(--polaroid-foil-1) calc(var(--polaroid-foil-band) * 6)
-      ),
-      repeating-linear-gradient(
-        133deg,
-        hsl(from var(--polaroid-foil-stripe) h 53% 12% / 50%) 0%,
-        hsl(from var(--polaroid-foil-stripe) h 10% 60%) 3.8%,
-        hsl(from var(--polaroid-foil-stripe) h 29% 66%) 4.5%,
-        hsl(from var(--polaroid-foil-stripe) h 10% 60%) 5.2%,
-        hsl(from var(--polaroid-foil-stripe) h 53% 12% / 50%) 10%,
-        hsl(from var(--polaroid-foil-stripe) h 53% 12% / 50%) 12%
-      );
-    background-position:
-      calc(50% + (var(--px) - 50) * 2.6% * var(--polaroid-foil-travel))
-        calc(50% + (var(--py) - 50) * 3.5% * var(--polaroid-foil-travel)),
-      calc(50% - (var(--px) - 50) * 1.5% * var(--polaroid-foil-travel))
-        calc(50% - (var(--py) - 50) * 1.5% * var(--polaroid-foil-travel));
-    background-size: 400% 400%, 300% 300%;
-    filter:
-      brightness(var(--polaroid-foil-brightness))
-      contrast(var(--polaroid-foil-contrast))
-      saturate(var(--polaroid-foil-saturate));
-    mix-blend-mode: var(--polaroid-foil-blend);
-    opacity: calc(var(--o) * var(--polaroid-foil-opacity));
-  }
-
-  .polaroid-holo-glare {
-    background-image: radial-gradient(
-      farthest-corner circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
-      rgb(255 255 255 / 65%) calc(8% * var(--polaroid-glare-size)),
-      rgb(255 255 255 / 30%) calc(22% * var(--polaroid-glare-size)),
-      rgb(0 0 0 / var(--polaroid-glare-shade)) 90%
-    );
-    mix-blend-mode: overlay;
-    opacity: calc(var(--o) * var(--polaroid-glare-opacity));
   }
 
   .polaroid-back-flat {

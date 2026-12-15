@@ -1,0 +1,121 @@
+<details id="peel-tuner">
+  <summary>Peel tuner</summary>
+  <section>
+    <header>
+      <label><input id="hold-peel" type="checkbox" /> Hold</label>
+      <button id="play-peel">Replay</button>
+      <button id="reset-peel">Reset</button>
+      <button id="copy-peel">Copy</button>
+      <label>Progress <input id="scrub-peel" type="range" min="0" max="100" value="100" /></label>
+    </header>
+    <div></div>
+  </section>
+</details>
+
+<style>
+  #peel-tuner {
+    position: fixed; left: 14px; bottom: 16px; z-index: 10002;
+    background: #191a18; color: white; padding: 12px; border-radius: 14px;
+    font: 13px/1.4 system-ui; box-shadow: 0 4px 24px #0003; accent-color: #dfea81;
+  }
+  @media (max-width:900px), (hover:none), (pointer:coarse) { #peel-tuner { display:none } }
+  summary, button { cursor: pointer; font-weight: 650 }
+  summary, div :global(h3) { color: #dfea81 }
+  section { width: 244px }
+  header, label, div :global(label) { display:flex; align-items:center; gap:5px; justify-content:space-between }
+  header { flex-wrap:wrap; padding:10px 0; border-bottom:1px solid #fff3 }
+  button { background:#dfea81; color:#151613; border:0; border-radius:6px; padding:5px 7px; font-size:12px }
+  #scrub-peel { width:165px }
+  div { max-height: min(54vh,540px); overflow:auto; overscroll-behavior:contain }
+  div :global(h3) { margin:12px 0 5px; font: bold 11px system-ui; text-transform:uppercase; letter-spacing:1px }
+  div :global(label) { height:30px; font-size:12px }
+  div :global(input) { margin-left:auto; width:102px }
+  div :global(output) { min-width:36px; text-align:right; font-variant-numeric:tabular-nums }
+</style>
+
+<script>
+  import { defaults, settings, preview } from "../../scripts/peel";
+  const root = document.querySelector<HTMLDetailsElement>("#peel-tuner")!;
+  const hold = root.querySelector<HTMLInputElement>("#hold-peel")!;
+  const scrub = root.querySelector<HTMLInputElement>("#scrub-peel")!;
+  const box = root.querySelector("div")!;
+  const key = "portfolio.peel.v6";
+  const controls: (string | [keyof typeof defaults,string,number?,number?,number?])[] = [
+    "Motion", ["open","Lift time",80,1600,10], ["close","Return time",80,1600,10], ["spring","Bounce",0,1.5,.05],
+    "Shape", ["size","Width %",8,40], ["angle","Slant",-25,25], ["curl","Curl radius",2,19], ["round","Tip radius",0,44],
+    "Matte back", ["paper","Paper"], ["crease","Fold"],
+    "Curl shadow", ["curlStrength","Strength",0,2,.05],
+    ["curlWidth","Width",.1,2.5,.05], ["curlSoftness","Softness",.25,3,.05],
+    "Cast shadow", ["shadow","Opacity",0,1,.01], ["blur","Blur px",0,18], ["dx","X px",-20,20], ["dy","Y px",-20,20],
+    "Print", ["ink","Ink"], ["print","Width %",10,65],
+    ["right","Right %",0,45], ["bottom","Bottom %",0,45], ["rotation","Rotate °",-180,180]
+  ];
+  let replay = 0;
+  function render() {
+    clearTimeout(replay);
+    preview(root.open && hold.checked ? Number(scrub.value)/100 : null);
+  }
+  function build() {
+    box.replaceChildren();
+    for (const spec of controls) {
+      if (typeof spec === "string") {
+        const h = document.createElement("h3");
+        h.textContent = spec;
+        box.append(h);
+        continue;
+      }
+      const [name,title,min,max,step=1] = spec;
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      const output = document.createElement("output");
+      label.textContent = title;
+      if (min === undefined) input.type = "color";
+      else Object.assign(input, { type:"range", min, max, step });
+      input.value = String(settings[name]);
+      output.value = input.value;
+      label.append(input,output);
+      box.append(label);
+      input.oninput = () => {
+        output.value = input.value;
+        Object.assign(settings,{[name]:input.type === "color" ? input.value : input.valueAsNumber});
+        render();
+        try { localStorage.setItem(key, JSON.stringify(settings)); } catch {}
+      };
+    }
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    for (const name of Object.keys(defaults) as (keyof typeof defaults)[]) {
+      if (typeof saved[name] === typeof defaults[name]) Object.assign(settings,{[name]:saved[name]});
+    }
+  } catch {}
+  build();
+  render();
+  root.ontoggle = render;
+  scrub.oninput = () => { hold.checked = true; render(); };
+  hold.onchange = render;
+  root.querySelector("#play-peel")!.addEventListener("click", () => {
+    clearTimeout(replay);
+    preview(0);
+    replay = window.setTimeout(() => {
+      window.dispatchEvent(new Event("peel-replay"));
+      replay = window.setTimeout(render, settings.open + 450);
+    }, 90);
+  });
+  root.querySelector("#reset-peel")!.addEventListener("click", () => {
+    Object.assign(settings,defaults);
+    scrub.value="100";
+    build();
+    render();
+    try { localStorage.removeItem(key); } catch {}
+  });
+  const copy = root.querySelector("button#copy-peel")!;
+  copy.addEventListener("click", async () => {
+    const json = JSON.stringify(settings,null,2);
+    try {
+      await navigator.clipboard.writeText(json);
+      copy.textContent = "Copied";
+      setTimeout(() => copy.textContent = "Copy",1200);
+    } catch { prompt("Copy peel settings",json); }
+  });
+</script>

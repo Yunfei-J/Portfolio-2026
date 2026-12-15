@@ -10,6 +10,7 @@ import PolaroidCard from "../components/PolaroidCard.astro";
 import CarouselAccordion from "../components/CarouselAccordion.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import ScrollingText from "../components/ScrollingText.astro";
+import ProjectPeelTuner from "../components/dev/PeelTuner.astro";
 import PolaroidTuner from "../components/dev/PolaroidTuner.astro";
 import { projects, carouselProjects } from "../data/projects";
 
@@ -227,7 +228,9 @@ const renderedCarousel = carouselProjects;
 
     {import.meta.env.DEV && <PolaroidTuner />}
 
+    {import.meta.env.DEV && <ProjectPeelTuner />}
     <script>
+      import "../scripts/peel";
       import { SEARCH_INDEX } from "../data/search-index";
       import { createSearchEngine, highlight, trackSearch } from "../scripts/search";
       import { initHomeSheets } from "../scripts/home-sheets";

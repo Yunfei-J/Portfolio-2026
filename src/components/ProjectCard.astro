@@ -35,6 +35,16 @@ const hiddenTagCount = Math.max(0, tags.length - maxVisibleTags);
         <div class="project-card-v2__thumbnail">
           <img src={image} alt="" loading="lazy" />
         </div>
+        <div class="project-peel" aria-hidden="true">
+          <div class="project-peel__foil">
+            <span class="polaroid-holo-foil"></span>
+            <span class="polaroid-holo-glare"></span>
+            <svg viewBox="0 0 40 32" fill="currentColor">
+              <path d="M1 11.6H24L14.2 0H23Q24 0 25 1L39.5 15Q40.5 16 39.5 17L25 31Q24 32 23 32H14.2L24 20.4H1Q0 20.4 0 19.4V12.6Q0 11.6 1 11.6Z" />
+            </svg>
+          </div>
+          <canvas class="project-peel__paper" width="256" height="256"></canvas>
+        </div>
       </div>
     </div>
 

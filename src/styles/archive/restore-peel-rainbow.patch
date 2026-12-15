@@ -1,0 +1,173 @@
+--- a/src/components/PolaroidCard.astro
++++ b/src/components/PolaroidCard.astro
+@@ -1,5 +1,4 @@
+ ---
+-import "../styles/polaroid-foil.css";
+ /**
+  * PolaroidCard — lime-green Polaroid frame
+  *
+@@ -807,6 +806,53 @@
+     position: absolute;
+   }
+ 
++  .polaroid-holo-foil {
++    background-blend-mode: overlay;
++    background-image:
++      repeating-linear-gradient(
++        var(--polaroid-foil-angle),
++        var(--polaroid-foil-1) 0%,
++        var(--polaroid-foil-2) calc(var(--polaroid-foil-band) * 1),
++        var(--polaroid-foil-3) calc(var(--polaroid-foil-band) * 2),
++        var(--polaroid-foil-4) calc(var(--polaroid-foil-band) * 3),
++        var(--polaroid-foil-5) calc(var(--polaroid-foil-band) * 4),
++        var(--polaroid-foil-6) calc(var(--polaroid-foil-band) * 5),
++        var(--polaroid-foil-1) calc(var(--polaroid-foil-band) * 6)
++      ),
++      repeating-linear-gradient(
++        133deg,
++        hsl(from var(--polaroid-foil-stripe) h 53% 12% / 50%) 0%,
++        hsl(from var(--polaroid-foil-stripe) h 10% 60%) 3.8%,
++        hsl(from var(--polaroid-foil-stripe) h 29% 66%) 4.5%,
++        hsl(from var(--polaroid-foil-stripe) h 10% 60%) 5.2%,
++        hsl(from var(--polaroid-foil-stripe) h 53% 12% / 50%) 10%,
++        hsl(from var(--polaroid-foil-stripe) h 53% 12% / 50%) 12%
++      );
++    background-position:
++      calc(50% + (var(--px) - 50) * 2.6% * var(--polaroid-foil-travel))
++        calc(50% + (var(--py) - 50) * 3.5% * var(--polaroid-foil-travel)),
++      calc(50% - (var(--px) - 50) * 1.5% * var(--polaroid-foil-travel))
++        calc(50% - (var(--py) - 50) * 1.5% * var(--polaroid-foil-travel));
++    background-size: 400% 400%, 300% 300%;
++    filter:
++      brightness(var(--polaroid-foil-brightness))
++      contrast(var(--polaroid-foil-contrast))
++      saturate(var(--polaroid-foil-saturate));
++    mix-blend-mode: var(--polaroid-foil-blend);
++    opacity: calc(var(--o) * var(--polaroid-foil-opacity));
++  }
++
++  .polaroid-holo-glare {
++    background-image: radial-gradient(
++      farthest-corner circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
++      rgb(255 255 255 / 65%) calc(8% * var(--polaroid-glare-size)),
++      rgb(255 255 255 / 30%) calc(22% * var(--polaroid-glare-size)),
++      rgb(0 0 0 / var(--polaroid-glare-shade)) 90%
++    );
++    mix-blend-mode: overlay;
++    opacity: calc(var(--o) * var(--polaroid-glare-opacity));
++  }
++
+   .polaroid-back-flat {
+     display: none;
+   }
+--- a/src/components/ProjectCard.astro
++++ b/src/components/ProjectCard.astro
+@@ -37,8 +37,6 @@
+         </div>
+         <div class="project-peel" aria-hidden="true">
+           <div class="project-peel__foil">
+-            <span class="polaroid-holo-foil"></span>
+-            <span class="polaroid-holo-glare"></span>
+             <svg viewBox="0 0 40 32" fill="currentColor">
+               <path d="M1 11.6H24L14.2 0H23Q24 0 25 1L39.5 15Q40.5 16 39.5 17L25 31Q24 32 23 32H14.2L24 20.4H1Q0 20.4 0 19.4V12.6Q0 11.6 1 11.6Z" />
+             </svg>
+--- a/src/styles/project-card.css
++++ b/src/styles/project-card.css
+@@ -249,16 +249,8 @@
+ 
+   .project-peel__foil {
+     color: var(--ink);
+-    --px: 50;
+-    --py: 50;
+-    --o: 1;
+-    isolation: isolate;
+-    background: var(--polaroid-frame-hover);
+-  }
+-
+-  .project-peel__foil > span {
+-    position: absolute;
+-    inset: 0;
++    background:
++      linear-gradient(var(--stripeAngle, 313deg), #9299b3 25%, #f5ffff 38%, #b8faff 46%, #baa9ff 55%, #ffc8ef 61%, #fff 70%, #dafa96 77%, #9bdefd 86%, #a8a1c1);
+   }
+ 
+   .project-peel__foil svg {
+--- a/src/scripts/peel.ts
++++ b/src/scripts/peel.ts
+@@ -6,7 +6,7 @@
+   size: 15, curl: 15, round: 20, angle: 0, open: 440, close: 790, spring: 0.1,
+   paper: "#f7f6ef", crease: "#cfcdc5", shadow: 0.25, blur: 4, dx: -1, dy: 3,
+   curlStrength: 0.5, curlWidth: 1.4, curlSoftness: 1.15,
+-  ink: "#262626", print: 30, right: 20, bottom: 20, rotation: -49,
++  stripeAngle: 313, ink: "#262626", print: 30, right: 20, bottom: 20, rotation: -49,
+ };
+ export const settings = { ...defaults };
+ const previews: ((progress: number | null) => void)[] = [];
+@@ -26,7 +26,7 @@
+     layer.style.width = s.size + "%";
+     for (const [key, value] of Object.entries(s)) {
+       const unit = ["print","right","bottom"].includes(key) ? "%" :
+-        ["blur","dx","dy"].includes(key) ? "px" : key === "rotation" ? "deg" : "";
++        ["blur","dx","dy"].includes(key) ? "px" : ["rotation","stripeAngle"].includes(key) ? "deg" : "";
+       layer.style.setProperty("--" + key, value + unit);
+     }
+   }
+--- a/src/components/dev/PeelTuner.astro
++++ b/src/components/dev/PeelTuner.astro
+@@ -47,6 +47,7 @@
+     "Curl shadow", ["curlStrength","Strength",0,2,.05],
+     ["curlWidth","Width",.1,2.5,.05], ["curlSoftness","Softness",.25,3,.05],
+     "Cast shadow", ["shadow","Opacity",0,1,.01], ["blur","Blur px",0,18], ["dx","X px",-20,20], ["dy","Y px",-20,20],
++    "Foil", ["stripeAngle","Stripe angle °",0,360],
+     "Print", ["ink","Ink"], ["print","Width %",10,65],
+     ["right","Right %",0,45], ["bottom","Bottom %",0,45], ["rotation","Rotate °",-180,180]
+   ];
+--- a/src/styles/polaroid-foil.css
++++ /dev/null
+@@ -1,46 +0,0 @@
+-.polaroid-holo-foil {
+-  background-blend-mode: overlay;
+-  background-image:
+-    repeating-linear-gradient(
+-      var(--polaroid-foil-angle),
+-      var(--polaroid-foil-1) 0%,
+-      var(--polaroid-foil-2) calc(var(--polaroid-foil-band) * 1),
+-      var(--polaroid-foil-3) calc(var(--polaroid-foil-band) * 2),
+-      var(--polaroid-foil-4) calc(var(--polaroid-foil-band) * 3),
+-      var(--polaroid-foil-5) calc(var(--polaroid-foil-band) * 4),
+-      var(--polaroid-foil-6) calc(var(--polaroid-foil-band) * 5),
+-      var(--polaroid-foil-1) calc(var(--polaroid-foil-band) * 6)
+-    ),
+-    repeating-linear-gradient(
+-      133deg,
+-      hsl(from var(--polaroid-foil-stripe) h 53% 12% / 50%) 0%,
+-      hsl(from var(--polaroid-foil-stripe) h 10% 60%) 3.8%,
+-      hsl(from var(--polaroid-foil-stripe) h 29% 66%) 4.5%,
+-      hsl(from var(--polaroid-foil-stripe) h 10% 60%) 5.2%,
+-      hsl(from var(--polaroid-foil-stripe) h 53% 12% / 50%) 10%,
+-      hsl(from var(--polaroid-foil-stripe) h 53% 12% / 50%) 12%
+-    );
+-  background-position:
+-    calc(50% + (var(--px) - 50) * 2.6% * var(--polaroid-foil-travel))
+-      calc(50% + (var(--py) - 50) * 3.5% * var(--polaroid-foil-travel)),
+-    calc(50% - (var(--px) - 50) * 1.5% * var(--polaroid-foil-travel))
+-      calc(50% - (var(--py) - 50) * 1.5% * var(--polaroid-foil-travel));
+-  background-size: 400% 400%, 300% 300%;
+-  filter:
+-    brightness(var(--polaroid-foil-brightness))
+-    contrast(var(--polaroid-foil-contrast))
+-    saturate(var(--polaroid-foil-saturate));
+-  mix-blend-mode: var(--polaroid-foil-blend);
+-  opacity: calc(var(--o) * var(--polaroid-foil-opacity));
+-}
+-
+-.polaroid-holo-glare {
+-  background-image: radial-gradient(
+-    farthest-corner circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
+-    rgb(255 255 255 / 65%) calc(8% * var(--polaroid-glare-size)),
+-    rgb(255 255 255 / 30%) calc(22% * var(--polaroid-glare-size)),
+-    rgb(0 0 0 / var(--polaroid-glare-shade)) 90%
+-  );
+-  mix-blend-mode: overlay;
+-  opacity: calc(var(--o) * var(--polaroid-glare-opacity));
+-}
